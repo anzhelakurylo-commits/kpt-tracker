@@ -540,67 +540,20 @@
   </div>
 
   <script>
-    (function () {
-      const BACKEND_URL = "https://script.google.com/macros/s/AKfycbyeZb9QLRz2jxlLmDKG2BzmUu56VV-tU4sJKCNFOKgSexY3--PXfyOIniUyj_GV7expWQ/exec";
-      const LOCAL_PREFIX = "kpt_tracker_v2_";
-
-      const MEAL_IDS = [
-        "meal_breakfast",
-        "meal_snack1",
-        "meal_lunch",
-        "meal_snack2",
-        "meal_dinner",
-        "meal_evening"
-      ];
-
-      const dateInput = document.getElementById("entryDate");
-      const calmInput = document.getElementById("calmRange");
-      const energyInput = document.getElementById("energyRange");
-      const calmLabel = document.getElementById("calmLabel");
-      const energyLabel = document.getElementById("energyLabel");
-      const mealsCounter = document.getElementById("mealsCounter");
-      const stateSummary = document.getElementById("stateSummary");
-      const syncPill = document.getElementById("syncPill");
-      const historyBody = document.getElementById("historyBody");
-
-      let cloudRecords = [];
-      let saveTimeout = null;
-      let isHydrating = false;
-
-      function getTodayDate() {
-        return new Date().toISOString().slice(0, 10);
-      }
-
-      if (!dateInput.value) {
-        dateInput.value = getTodayDate();
-      }
-
-      function setSyncState(text, mode) {
-        syncPill.textContent = text;
-        syncPill.className = "pill" + (mode ? " " + mode : "");
-      }
-
-      function refreshDerivedStats() {
-        calmLabel.textContent = calmInput.value + "/10";
-        energyLabel.textContent = energyInput.value + "/10";
-        stateSummary.textContent = calmInput.value + "/10 • " + energyInput.value + "/10";
-
-        let supportedCount = 0;
-        MEAL_IDS.forEach((id) => {
-          const el = document.getElementById(id);
-          if (el && (el.value === "Поїла за графіком" || el.value === "Трохи змістився час")) {
-            supportedCount += 1;
+          function resetFormToDefaults() {
+        isHydrating = true;
+        document.querySelectorAll("[data-persist='true']").forEach((el) => {
+          if (el.id === "entryDate") return;
+          if (el.type === "range") {
+            el.value = "5";
+          } else if (el.tagName === "SELECT") {
+            el.value = "Не відмічено";
+          } else {
+            el.value = "";
           }
         });
-        mealsCounter.textContent = supportedCount + " з 6 підтримано";
-      }
-
-      function collectState() {
-        const data = {};
-        document.querySelectorAll("[data-persist='true']").forEach((el) => {
-          data[el.id] = el.value;
-        });
-        return data;
+        refreshDerivedStats();
+        setTimeout(() => { isHydrating = false; }, 120);
       }
 
       function applyState(data) {
@@ -686,6 +639,7 @@
             const idx = Number(btn.getAttribute("data-load-idx"));
             const rec = reversed[idx];
             if (!rec) return;
+            resetFormToDefaults();
             const dateStr = String(rec.date || "").slice(0, 10);
             if (dateStr) {
               isHydrating = true;
@@ -740,9 +694,9 @@
 
       function queueSave() {
         refreshDerivedStats();
+        if (isHydrating) return;
         const dateKey = dateInput.value || getTodayDate();
         saveToLocal(dateKey, collectState());
-        if (isHydrating) return;
         setSyncState("Очікування збереження...", "warn");
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(saveToSheet, 1000);
@@ -751,8 +705,12 @@
       async function loadFromSheet(applyMatchedDate = true) {
         const dateKey = dateInput.value || getTodayDate();
         const localData = loadFromLocal(dateKey);
-        if (localData && applyMatchedDate) {
-          applyState(localData);
+
+        if (applyMatchedDate) {
+          resetFormToDefaults();
+          if (localData) {
+            applyState(localData);
+          }
         }
 
         setSyncState("Синхронізація з таблицею...", "warn");
@@ -771,6 +729,8 @@
                   applyState(fields);
                   saveToLocal(dateKey, fields);
                 }
+              } else if (!localData) {
+                resetFormToDefaults();
               }
             }
             setSyncState("Синхронізовано з таблицею", "ok");
