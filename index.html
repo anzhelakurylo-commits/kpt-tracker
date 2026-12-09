@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>КПТ-трекер турботи про себе</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1f2d3d;
+      --muted: #5c6f7e;
+      --accent: #3b6e6c;
+      --accent-soft: #e6f0ef;
+      --border: #dce5e4;
+      --ok: #256d4b;
+      --warn: #8a5a14;
+      --err: #8f2d2d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(31, 45, 61, 0.05);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(31, 45, 61, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+    .meals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .meal-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fafcfc;
+    }
+    .meal-title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    select, input[type="date"], textarea, input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #c7d4d3;
+      border-radius: 10px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font: 600 14px/1 inherit;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .status-pill.ok { background: #e2f3ea; color: var(--ok); }
+    .status-pill.warn { background: #fdf1dc; color: var(--warn); }
+    .status-pill.err { background: #fbe4e4; color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">CBT-E • Без підрахунку калорій і осуду</div>
+      <h1>Мій ритм і турбота про себе</h1>
+      <p class="subtitle">Щоденний простір для регулярності харчування, емоцій, думок та здорових опор</p>
+      <div class="top-bar">
+        <div>
+          <label for="entryDate" style="font-weight:600;font-size:13px;margin-right:8px;">Обраний день:</label>
+          <input type="date" id="entryDate" style="width:auto;" />
+        </div>
+        <div id="syncStatus" class="status-pill">Очікування синхронізації...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Мій ритм харчування</h2>
+      <div class="meals-grid">
+        <div class="meal-box">
+          <div class="meal-title">Сніданок (08:00–09:00)</div>
+          <select id="meal_breakfast" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+        <div class="meal-box">
+          <div class="meal-title">Перекус 1 (11:00–12:00)</div>
+          <select id="meal_snack1" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+        <div class="meal-box">
+          <div class="meal-title">Обід (14:00–15:00)</div>
+          <select id="meal_lunch" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+        <div class="meal-box">
+          <div class="meal-title">Перекус 2 (17:00–17:30)</div>
+          <select id="meal_snack2" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+        <div class="meal-box">
+          <div class="meal-title">Вечеря (19:30–20:30)</div>
+          <select id="meal_dinner" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+        <div class="meal-box">
+          <div class="meal-title">Вечірній перекус (21:30–22:00)</div>
+          <select id="meal_evening" data-save="true">
+            <option value="Не відмічено">Не відмічено</option>
+            <option value="Поїла за графіком">Поїла за графіком</option>
+            <option value="Трохи змістився час">Трохи змістився час</option>
+            <option value="Пропустила">Пропустила</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Стан, думки та опори</h2>
+      <div class="sliders">
+        <div>
+          <div class="slider-label">
+            <span>Рівень спокою</span>
+            <span id="calmValLabel">5/10</span>
+          </div>
+          <input type="range" id="calmRange" min="1" max="10" value="5" data-save="true" />
+        </div>
+        <div>
+          <div class="slider-label">
+            <span>Рівень енергії</span>
+            <span id="energyValLabel">5/10</span>
+          </div>
+          <input type="range" id="energyRange" min="1" max="10" value="5" data-save="true" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="triggerThought">Тригер або думка дня (що було складним або викликало напругу?)</label>
+        <input type="text" id="triggerThought" data-save="true" placeholder="Наприклад: думка про контроль або втома після уроків..." />
+      </div>
+
+      <div class="field">
+        <label for="supportUsed">Яка опора допомогла або що важливо обговорити на сесії?</label>
+        <input type="text" id="supportUsed" data-save="true" placeholder="Наприклад: заземлення 5-4-3-2-1, теплий чай, музика..." />
+      </div>
+
+      <div class="field">
+        <label for="dailyNote">Нотатка дня</label>
+        <textarea id="dailyNote" data-save="true" placeholder="Короткі нотатки для себе та наступної зустрічі з психологом..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="saveNowBtn">Зберегти в таблицю зараз</button>
+        <button type="button" class="secondary" id="reloadCloudBtn">Оновити з таблиці</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwNtWyRgs9CUZxZ8j34cKEFMRVgpJkZDf7Nyrg2PWycoPYFcecC5FM0eUUQLl61dzBA/exec";
+      const STORAGE_PREFIX = "kpt_sheet_sync_";
+
+      const dateEl = document.getElementById("entryDate");
+      const calmEl = document.getElementById("calmRange");
+      const energyEl = document.getElementById("energyRange");
+      const calmLabel = document.getElementById("calmValLabel");
+      const energyLabel = document.getElementById("energyValLabel");
+      const statusEl = document.getElementById("syncStatus");
+
+      let saveTimer = null;
+      let isHydrating = false;
+
+      function todayStr() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      if (!dateEl.value) {
+        dateEl.value = todayStr();
+      }
+
+      function setStatus(text, kind) {
+        statusEl.textContent = text;
+        statusEl.className = "status-pill" + (kind ? " " + kind : "");
+      }
+
+      function updateSliderLabels() {
+        calmLabel.textContent = calmEl.value + "/10";
+        energyLabel.textContent = energyEl.value + "/10";
+      }
+
+      function collectFields() {
+        const fields = {};
+        document.querySelectorAll("[data-save='true']").forEach((el) => {
+          fields[el.id] = el.value;
+        });
+        return fields;
+      }
+
+      function applyFields(fields) {
+        if (!fields || typeof fields !== "object") return;
+        isHydrating = true;
+        document.querySelectorAll("[data-save='true']").forEach((el) => {
+          if (Object.prototype.hasOwnProperty.call(fields, el.id)) {
+            el.value = fields[el.id];
+          }
+        });
+        updateSliderLabels();
+        setTimeout(() => { isHydrating = false; }, 150);
+      }
+
+      function saveLocal(dateKey, fields) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + dateKey, JSON.stringify(fields));
+        } catch (_) {}
+      }
+
+      function loadLocal(dateKey) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + dateKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function pushToSheet() {
+        const dateKey = dateEl.value || todayStr();
+        const fields = collectFields();
+        saveLocal(dateKey, fields);
+
+        setStatus("Збереження в таблицю...", "warn");
+
+        try {
+          const response = await fetch(BACKEND_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              date: dateKey,
+              calm: Number(calmEl.value),
+              energy: Number(energyEl.value),
+              note: document.getElementById("dailyNote").value || "",
+              fullState: {
+                date: dateKey,
+                fields: fields
+              }
+            })
+          });
+          const data = await response.json();
+          if (data && data.ok) {
+            const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            setStatus("Збережено в таблицю о " + now, "ok");
+          } else {
+            setStatus("Помилка таблиці: " + (data && data.error ? data.error : "перевірте скрипт"), "err");
+          }
+        } catch (err) {
+          setStatus("Збережено локально (перевірте доступ до Web App)", "warn");
+        }
+      }
+
+      function scheduleSave() {
+        if (isHydrating) return;
+        updateSliderLabels();
+        const dateKey = dateEl.value || todayStr();
+        saveLocal(dateKey, collectFields());
+        setStatus("Є незбережені зміни...", "warn");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(pushToSheet, 1000);
+      }
+
+      async function pullFromSheet() {
+        const dateKey = dateEl.value || todayStr();
+        const localData = loadLocal(dateKey);
+        if (localData) {
+          applyFields(localData);
+        }
+
+        setStatus("Завантаження з таблиці...", "warn");
+        try {
+          const response = await fetch(BACKEND_URL);
+          const data = await response.json();
+          if (data && data.ok && Array.isArray(data.records)) {
+            const matched = data.records.find((r) => String(r.date).slice(0, 10) === dateKey) || data.latest;
+            if (matched && matched.stateJson) {
+              const parsed = JSON.parse(matched.stateJson);
+              const fieldsFromSheet = parsed.fields || (parsed.inputs ? {
+                meal_breakfast: parsed.inputs.meal_breakfast,
+                meal_snack1: parsed.inputs.meal_snack1,
+                meal_lunch: parsed.inputs.meal_lunch,
+                meal_snack2: parsed.inputs.meal_snack2,
+                meal_dinner: parsed.inputs.meal_dinner,
+                meal_evening: parsed.inputs.meal_evening,
+                calmRange: parsed.inputs.calmRange ?? matched.calm,
+                energyRange: parsed.inputs.energyRange ?? matched.energy,
+                triggerThought: parsed.inputs.triggerThought,
+                supportUsed: parsed.inputs.supportUsed,
+                dailyNote: parsed.inputs.dailyNote ?? matched.note
+              } : null);
+
+              if (fieldsFromSheet) {
+                applyFields(fieldsFromSheet);
+                saveLocal(dateKey, fieldsFromSheet);
+              }
+            }
+          }
+          setStatus("Синхронізовано з таблицею", "ok");
+        } catch (err) {
+          setStatus(localData ? "Завантажено з локального кешу" : "Не вдалося прочитати таблицю", localData ? "warn" : "err");
+        }
+      }
+
+      document.querySelectorAll("[data-save='true']").forEach((el) => {
+        el.addEventListener("input", scheduleSave);
+        el.addEventListener("change", scheduleSave);
+      });
+
+      dateEl.addEventListener("change", pullFromSheet);
+      document.getElementById("saveNowBtn").addEventListener("click", pushToSheet);
+      document.getElementById("reloadCloudBtn").addEventListener("click", pullFromSheet);
+
+      updateSliderLabels();
+      pullFromSheet();
+    })();
+  </script>
+</body>
+</html>
